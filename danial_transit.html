@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Danial Transit — Bus Ticket System</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e1a;
+  --surface: #111827;
+  --surface2: #1a2235;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.15);
+  --accent: #3b82f6;
+  --accent2: #60a5fa;
+  --green: #10b981;
+  --green2: #34d399;
+  --amber: #f59e0b;
+  --red: #ef4444;
+  --text: #f1f5f9;
+  --text2: #94a3b8;
+  --text3: #475569;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── SCREENS ── */
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* ── LANDING ── */
+#screen-landing {
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.road {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 120px;
+  background: #1e293b;
+  border-top: 3px solid #334155;
+}
+.road-line {
+  position: absolute;
+  top: 50%; left: 0; right: 0;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, #f59e0b 0, #f59e0b 40px, transparent 40px, transparent 80px);
+  transform: translateY(-50%);
+  animation: road-anim 1s linear infinite;
+}
+@keyframes road-anim { from { background-position: 0; } to { background-position: 80px; } }
+.stars {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 120px;
+  overflow: hidden;
+}
+.star {
+  position: absolute;
+  width: 2px; height: 2px;
+  background: #fff;
+  border-radius: 50%;
+  opacity: 0.4;
+  animation: twinkle 3s infinite;
+}
+@keyframes twinkle { 0%,100%{opacity:0.2} 50%{opacity:0.7} }
+.landing-content {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  padding-bottom: 140px;
+}
+.brand-tag {
+  display: inline-block;
+  background: rgba(59,130,246,0.15);
+  border: 1px solid rgba(59,130,246,0.3);
+  color: var(--accent2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 20px;
+  margin-bottom: 20px;
+}
+.landing-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(42px, 8vw, 80px);
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 12px;
+  letter-spacing: -2px;
+}
+.landing-title span { color: var(--accent2); }
+.landing-sub {
+  font-size: 16px;
+  color: var(--text2);
+  margin-bottom: 36px;
+  max-width: 420px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.6;
+}
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 14px 28px;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+.btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+.btn-primary:active { transform: scale(0.98); }
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: var(--text2);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 14px 28px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-secondary:hover { background: var(--surface); color: var(--text); }
+
+/* BUS SVG on landing */
+.bus-scene {
+  position: absolute;
+  bottom: 55px;
+  animation: drive 12s linear infinite;
+}
+@keyframes drive {
+  from { left: -260px; }
+  to { left: 110%; }
+}
+
+/* ── AUTH ── */
+#screen-auth {
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: radial-gradient(ellipse at 50% 0%, #1e3a5f 0%, var(--bg) 60%);
+}
+.auth-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  padding: 2.5rem;
+  width: 100%;
+  max-width: 420px;
+}
+.auth-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 2rem;
+  justify-content: center;
+}
+.auth-logo-icon {
+  width: 40px; height: 40px;
+  background: var(--accent);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+}
+.auth-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; }
+.tab-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--surface2);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+  margin-bottom: 1.5rem;
+}
+.tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--text2);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.tab-btn.active { background: var(--surface); color: var(--text); }
+.form-group { margin-bottom: 1rem; }
+.form-label { display: block; font-size: 13px; color: var(--text2); margin-bottom: 6px; font-weight: 500; }
+.form-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px;
+  padding: 11px 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.form-input:focus { border-color: var(--accent); }
+.form-input::placeholder { color: var(--text3); }
+.msg { font-size: 13px; padding: 10px 14px; border-radius: var(--radius-sm); margin-bottom: 1rem; }
+.msg-error { background: rgba(239,68,68,0.12); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+.msg-success { background: rgba(16,185,129,0.12); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+.divider-text { display: flex; align-items: center; gap: 10px; color: var(--text3); font-size: 12px; margin: 1rem 0; }
+.divider-text::before,.divider-text::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* ── APP SHELL ── */
+#screen-app { flex-direction: column; }
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  height: 60px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topbar-brand { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; color: var(--accent2); }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.wallet-chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(16,185,129,0.12);
+  border: 1px solid rgba(16,185,129,0.25);
+  color: var(--green2);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 13px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.wallet-chip:hover { background: rgba(16,185,129,0.2); }
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text2);
+  font-size: 13px;
+  font-weight: 500;
+}
+.user-avatar {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: #fff;
+}
+.logout-btn {
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.logout-btn:hover { color: var(--red); border-color: var(--red); }
+
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0.75rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.nav-tab {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: transparent;
+  border: none;
+  color: var(--text2);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.nav-tab.active { background: var(--surface2); color: var(--text); border: 1px solid var(--border2); }
+.nav-tab svg { width: 16px; height: 16px; }
+
+.app-content { padding: 2rem 1.5rem; flex: 1; max-width: 1000px; width: 100%; margin: 0 auto; }
+
+/* ── PANELS ── */
+.panel { display: none; }
+.panel.active { display: block; }
+
+.section-heading {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+.section-sub { color: var(--text2); font-size: 14px; margin-bottom: 1.5rem; }
+
+/* ── BUS CARDS ── */
+.bus-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.bus-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.15s;
+}
+.bus-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.bus-card.selected { border-color: var(--accent); background: rgba(59,130,246,0.06); }
+.bus-card-header {
+  padding: 1.25rem 1.25rem 0;
+  position: relative;
+}
+.bus-route-badge {
+  display: inline-block;
+  background: rgba(59,130,246,0.15);
+  color: var(--accent2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 20px;
+  margin-bottom: 10px;
+}
+.bus-card-route { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.bus-card-meta { display: flex; gap: 16px; color: var(--text2); font-size: 13px; margin-bottom: 1rem; }
+.bus-card-meta span { display: flex; align-items: center; gap: 5px; }
+.bus-illustration { width: 100%; padding: 0 1rem 1rem; }
+
+/* SEAT MAP */
+.seat-map-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.seat-map-title { font-size: 14px; font-weight: 600; color: var(--text2); margin-bottom: 1rem; }
+.seat-header-row { display: flex; gap: 6px; margin-bottom: 6px; padding-left: 30px; }
+.seat-col-label { width: 36px; text-align: center; font-size: 11px; color: var(--text3); font-weight: 600; }
+.seat-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.seat-row-label { width: 24px; font-size: 11px; color: var(--text3); font-weight: 600; text-align: center; }
+.seat-gap { width: 10px; }
+.seat {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  border: none;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.seat.open { background: var(--surface2); color: var(--text2); border: 1px solid var(--border2); }
+.seat.open:hover { background: rgba(59,130,246,0.2); border-color: var(--accent); color: var(--accent2); }
+.seat.taken { background: rgba(239,68,68,0.15); color: rgba(239,68,68,0.5); border: 1px solid rgba(239,68,68,0.2); cursor: not-allowed; }
+.seat.selected-seat { background: var(--accent); color: #fff; border-color: var(--accent); }
+.seat-legend { display: flex; gap: 16px; margin-top: 1rem; }
+.legend-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text2); }
+.legend-dot { width: 14px; height: 14px; border-radius: 4px; }
+
+/* TICKET SUMMARY */
+.ticket-summary {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+.ticket-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.ticket-row:last-child { border-bottom: none; font-weight: 700; font-size: 16px; color: var(--green2); }
+.ticket-row span:first-child { color: var(--text2); }
+
+/* WALLET */
+.wallet-card {
+  background: linear-gradient(135deg, #1e3a5f 0%, #0f2240 100%);
+  border: 1px solid rgba(59,130,246,0.3);
+  border-radius: 20px;
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.wallet-card::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 160px; height: 160px;
+  border-radius: 50%;
+  background: rgba(59,130,246,0.08);
+}
+.wallet-label { font-size: 13px; color: rgba(255,255,255,0.5); margin-bottom: 8px; position: relative; }
+.wallet-amount { font-family: 'Syne', sans-serif; font-size: 48px; font-weight: 800; color: #fff; position: relative; line-height: 1; }
+.wallet-amount span { font-size: 22px; opacity: 0.6; }
+.topup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.topup-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.topup-card:hover { border-color: var(--accent); }
+.topup-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.topup-card p { font-size: 12px; color: var(--text2); }
+.topup-icon { font-size: 28px; margin-bottom: 10px; }
+
+/* MY TICKETS */
+.tickets-list { display: flex; flex-direction: column; gap: 12px; }
+.my-ticket {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.my-ticket-info h3 { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+.my-ticket-info p { font-size: 12px; color: var(--text2); }
+.my-ticket-seats { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.seat-pill {
+  background: rgba(59,130,246,0.15);
+  color: var(--accent2);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+.refund-btn {
+  background: rgba(239,68,68,0.1);
+  border: 1px solid rgba(239,68,68,0.25);
+  color: #fca5a5;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.refund-btn:hover { background: rgba(239,68,68,0.2); }
+
+/* ADMIN */
+.admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+.stat-label { font-size: 12px; color: var(--text2); margin-bottom: 8px; font-weight: 500; }
+.stat-value { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; }
+.stat-value.green { color: var(--green2); }
+.stat-value.blue { color: var(--accent2); }
+.income-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.income-table th { text-align: left; padding: 10px 14px; font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.07em; border-bottom: 1px solid var(--border); }
+.income-table td { padding: 13px 14px; border-bottom: 1px solid var(--border); }
+.income-table tr:last-child td { border-bottom: none; }
+.income-table .total-row { font-weight: 700; color: var(--green2); }
+
+/* MODAL */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  padding: 2rem;
+  width: 100%;
+  max-width: 440px;
+}
+.modal h2 { font-family: 'Syne', sans-serif; font-size: 20px; margin-bottom: 1rem; }
+.modal-actions { display: flex; gap: 10px; margin-top: 1.5rem; }
+.modal-actions .btn-primary, .modal-actions .btn-secondary { flex: 1; justify-content: center; }
+
+.toast {
+  position: fixed;
+  bottom: 2rem; right: 2rem;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 12px 20px;
+  font-size: 14px;
+  z-index: 300;
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.3s;
+  max-width: 320px;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { border-color: rgba(16,185,129,0.4); color: var(--green2); }
+.toast.error { border-color: rgba(239,68,68,0.4); color: #fca5a5; }
+
+.empty-state {
+  text-align: center;
+  padding: 3rem;
+  color: var(--text2);
+}
+.empty-state svg { margin-bottom: 1rem; opacity: 0.3; }
+.empty-state p { font-size: 14px; }
+
+@media (max-width: 600px) {
+  .bus-grid { grid-template-columns: 1fr; }
+  .topup-grid { grid-template-columns: 1fr; }
+  .topbar-brand { font-size: 15px; }
+  .app-content { padding: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="screen-landing" class="screen active">
+  <div class="stars" id="stars"></div>
+  <div class="landing-content">
+    <div class="brand-tag">Est. 2026</div>
+    <h1 class="landing-title">Danial<br><span>Transit</span></h1>
+    <p class="landing-sub">Book your seats. Choose your route. Travel with ease across Peninsular Malaysia.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn-primary" onclick="showAuth('login')">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+        Sign In
+      </button>
+      <button class="btn-secondary" onclick="showAuth('signup')">Create Account</button>
+    </div>
+  </div>
+  <div class="road">
+    <div class="road-line"></div>
+    <div class="bus-scene" id="bus-anim">
+      <svg width="220" height="70" viewBox="0 0 220 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="10" width="190" height="48" rx="12" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5"/>
+        <rect x="18" y="18" width="30" height="20" rx="4" fill="#60a5fa" opacity="0.8"/>
+        <rect x="56" y="18" width="30" height="20" rx="4" fill="#60a5fa" opacity="0.8"/>
+        <rect x="94" y="18" width="30" height="20" rx="4" fill="#60a5fa" opacity="0.6"/>
+        <rect x="132" y="18" width="30" height="20" rx="4" fill="#60a5fa" opacity="0.4"/>
+        <rect x="170" y="14" width="32" height="30" rx="8" fill="#1e40af" stroke="#3b82f6" stroke-width="1.5"/>
+        <rect x="174" y="18" width="24" height="18" rx="3" fill="#60a5fa" opacity="0.7"/>
+        <circle cx="45" cy="62" r="10" fill="#334155" stroke="#475569" stroke-width="2"/>
+        <circle cx="45" cy="62" r="4" fill="#1e293b"/>
+        <circle cx="165" cy="62" r="10" fill="#334155" stroke="#475569" stroke-width="2"/>
+        <circle cx="165" cy="62" r="4" fill="#1e293b"/>
+        <rect x="0" y="28" width="12" height="8" rx="2" fill="#f59e0b"/>
+        <rect x="208" y="22" width="12" height="6" rx="2" fill="#ef4444" opacity="0.7"/>
+        <text x="58" y="50" font-family="monospace" font-size="9" fill="#94a3b8" font-weight="bold">DANIAL TRANSIT</text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH -->
+<div id="screen-auth" class="screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">
+        <svg width="22" height="22" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="6" width="22" height="13" rx="3"/><path d="M5 19v2M19 19v2M1 10h22"/><circle cx="6" cy="15" r="1.5" fill="white" stroke="none"/><circle cx="18" cy="15" r="1.5" fill="white" stroke="none"/></svg>
+      </div>
+      <span class="auth-title">Danial Transit</span>
+    </div>
+    <div class="tab-row">
+      <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+      <button class="tab-btn" id="tab-signup" onclick="switchTab('signup')">Sign Up</button>
+    </div>
+    <div id="auth-msg"></div>
+    <div id="login-form">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input class="form-input" id="login-user" type="text" placeholder="Enter username">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="login-pass" type="password" placeholder="Enter password">
+      </div>
+      <button class="btn-primary" style="width:100%;justify-content:center;margin-top:4px" onclick="doLogin()">Sign In</button>
+      <div class="divider-text">or</div>
+      <button class="btn-secondary" style="width:100%;justify-content:center;font-size:13px" onclick="goLanding()">← Back to home</button>
+    </div>
+    <div id="signup-form" style="display:none">
+      <div class="form-group">
+        <label class="form-label">Choose a username</label>
+        <input class="form-input" id="signup-user" type="text" placeholder="Enter username">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Create a password</label>
+        <input class="form-input" id="signup-pass" type="password" placeholder="Enter password">
+      </div>
+      <button class="btn-primary" style="width:100%;justify-content:center;margin-top:4px" onclick="doSignup()">Create Account</button>
+      <div class="divider-text">or</div>
+      <button class="btn-secondary" style="width:100%;justify-content:center;font-size:13px" onclick="goLanding()">← Back to home</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="screen-app" class="screen">
+  <div class="topbar">
+    <div class="topbar-brand">Danial Transit</div>
+    <div class="topbar-right">
+      <div class="wallet-chip" onclick="switchPanel('wallet')">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 010-4h14v4"/><path d="M3 5v14a2 2 0 002 2h16v-5"/><path d="M18 12a2 2 0 000 4h4v-4z"/></svg>
+        RM <span id="topbar-bal">0.00</span>
+      </div>
+      <div class="user-chip">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <span id="user-name-disp"></span>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="nav-routes" onclick="switchPanel('routes')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="6" width="22" height="13" rx="3"/><path d="M5 19v2M19 19v2M1 10h22"/></svg>
+      Bus Routes
+    </button>
+    <button class="nav-tab" id="nav-mytickets" onclick="switchPanel('mytickets')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 9a3 3 0 010-6h20a3 3 0 010 6"/><path d="M2 15a3 3 0 000 6h20a3 3 0 000-6"/><path d="M6 12h12"/></svg>
+      My Tickets
+    </button>
+    <button class="nav-tab" id="nav-wallet" onclick="switchPanel('wallet')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 010-4h14v4"/><path d="M3 5v14a2 2 0 002 2h16v-5"/><path d="M18 12a2 2 0 000 4h4v-4z"/></svg>
+      Wallet
+    </button>
+    <button class="nav-tab" id="nav-admin" onclick="switchPanel('admin')" style="display:none">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>
+      Admin
+    </button>
+  </div>
+  <div class="app-content">
+
+    <!-- ROUTES PANEL -->
+    <div class="panel active" id="panel-routes">
+      <h2 class="section-heading">Available Routes</h2>
+      <p class="section-sub">Select a bus to view details and book your seat.</p>
+      <div class="bus-grid" id="bus-grid"></div>
+      <div id="buy-section" style="display:none">
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:1rem" id="buy-title"></h3>
+        <div class="seat-map-wrap">
+          <div class="seat-map-title">Select your seat(s) — click to toggle</div>
+          <div id="seat-map"></div>
+          <div class="seat-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#1e293b;border:1px solid #334155"></div>Available</div>
+            <div class="legend-item"><div class="legend-dot" style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3)"></div>Taken</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#3b82f6"></div>Selected</div>
+          </div>
+        </div>
+        <div class="ticket-summary" id="ticket-summary" style="display:none">
+          <div class="ticket-row"><span>Route</span><span id="sum-route"></span></div>
+          <div class="ticket-row"><span>Seats</span><span id="sum-seats"></span></div>
+          <div class="ticket-row"><span>Price per seat</span><span id="sum-price"></span></div>
+          <div class="ticket-row"><span>Total</span><span id="sum-total"></span></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn-primary" id="confirm-buy-btn" onclick="confirmPurchase()" style="display:none">Confirm & Pay</button>
+          <button class="btn-secondary" onclick="cancelBuy()">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MY TICKETS PANEL -->
+    <div class="panel" id="panel-mytickets">
+      <h2 class="section-heading">My Tickets</h2>
+      <p class="section-sub">Your purchased tickets. Refund by selecting seats below.</p>
+      <div id="my-tickets-list"></div>
+    </div>
+
+    <!-- WALLET PANEL -->
+    <div class="panel" id="panel-wallet">
+      <h2 class="section-heading">Wallet</h2>
+      <p class="section-sub">Manage your balance and top up.</p>
+      <div class="wallet-card">
+        <p class="wallet-label">Available Balance</p>
+        <div class="wallet-amount"><span>RM </span><span id="wallet-amount-disp">0.00</span></div>
+      </div>
+      <h3 style="font-size:15px;font-weight:600;margin-bottom:1rem;color:var(--text2)">Top Up Method</h3>
+      <div class="topup-grid">
+        <div class="topup-card" onclick="openTopup('banking')">
+          <div class="topup-icon">🏦</div>
+          <h3>Online Banking</h3>
+          <p>via Hadi Banking Sdn Bhd</p>
+        </div>
+        <div class="topup-card" onclick="openTopup('qr')">
+          <div class="topup-icon">📱</div>
+          <h3>DuitNow QR</h3>
+          <p>via Alif e-Wallet QR</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div class="panel" id="panel-admin">
+      <h2 class="section-heading">Admin — Income Report</h2>
+      <p class="section-sub">Real-time revenue overview across all routes.</p>
+      <div class="admin-grid" id="admin-stats"></div>
+      <div style="background:var(--surface);border:1px solid var(--border2);border-radius:16px;overflow:hidden">
+        <table class="income-table" id="income-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Route</th><th>Seats Sold</th><th>Income</th>
+            </tr>
+          </thead>
+          <tbody id="income-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-topup">
+  <div class="modal">
+    <h2 id="topup-modal-title">Top Up</h2>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:1.25rem" id="topup-modal-sub"></p>
+    <div class="form-group">
+      <label class="form-label">Amount (RM)</label>
+      <input class="form-input" id="topup-amount" type="number" min="1" placeholder="e.g. 50">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="doTopup()">Top Up</button>
+      <button class="btn-secondary" onclick="closeModal('modal-topup')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-refund">
+  <div class="modal">
+    <h2>Refund Seats</h2>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:1rem" id="refund-modal-sub"></p>
+    <div id="refund-seats-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1rem"></div>
+    <p style="font-size:12px;color:var(--text2);margin-bottom:1rem">Click seats to select for refund.</p>
+    <div id="refund-selected-info" style="font-size:13px;color:var(--green2);margin-bottom:0.5rem"></div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="doRefund()" style="background:var(--red)">Confirm Refund</button>
+      <button class="btn-secondary" onclick="closeModal('modal-refund')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const BUSES = [
+  {
+    code: 256, route: 'KL → Johor Bahru', short: 'KL to JB',
+    time: '12:30 PM', duration: '4 hours', price: 35,
+    color: '#3b82f6',
+    seats: [
+      ['O','O','O','O','O','O'],
+      ['O','O','O','O','O','O'],
+      ['O','O','O','O','O','O'],
+      ['O','O','O','O','O','O'],
+      ['O','O','O','O','O','O']
+    ]
+  },
+  {
+    code: 123, route: 'KL → Negeri Sembilan', short: 'KL to N9',
+    time: '4:15 PM', duration: '1 hour', price: 10,
+    color: '#10b981',
+    seats: [
+      ['O','X','X','O','X','O'],
+      ['O','O','O','O','X','O'],
+      ['X','O','O','O','O','O'],
+      ['O','O','O','O','O','O'],
+      ['O','O','O','O','O','O']
+    ]
+  },
+  {
+    code: 783, route: 'KL → Pulau Pinang', short: 'KL to PP',
+    time: '10:00 AM', duration: '5 hours', price: 40,
+    color: '#a78bfa',
+    seats: [
+      ['O','O','O','X','O','O'],
+      ['O','X','O','O','X','O'],
+      ['O','O','X','O','O','O'],
+      ['O','O','O','O','O','O'],
+      ['O','O','O','O','O','O']
+    ]
+  }
+];
+
+let users = []; // {name, pass, balance}
+let ticketsBought = {}; // [accNo][busCode] = [seat strings]
+let accNo = -1;
+let isAdmin = false;
+let currentBusIdx = -1;
+let selectedSeats = [];
+let refundBusIdx = -1;
+let refundSelectedSeats = [];
+let topupMethod = '';
+
+function savedBal() { return users[accNo].balance; }
+
+function initStars() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.animationDelay = Math.random() * 3 + 's';
+    s.style.width = s.style.height = (Math.random() < 0.3 ? 3 : 2) + 'px';
+    container.appendChild(s);
+  }
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showAuth(tab) { showScreen('screen-auth'); switchTab(tab); }
+function goLanding() { showScreen('screen-landing'); }
+
+function switchTab(tab) {
+  document.getElementById('login-form').style.display = tab === 'login' ? '' : 'none';
+  document.getElementById('signup-form').style.display = tab === 'signup' ? '' : 'none';
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+  document.getElementById('auth-msg').innerHTML = '';
+}
+
+function authMsg(text, type) {
+  document.getElementById('auth-msg').innerHTML = `<div class="msg msg-${type}">${text}</div>`;
+}
+
+function doLogin() {
+  const name = document.getElementById('login-user').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  if (name === 'admin' && pass === 'HadiHensem') {
+    isAdmin = true; accNo = -1;
+    enterApp(true);
+    return;
+  }
+  const idx = users.findIndex(u => u.name === name && u.pass === pass);
+  if (idx === -1) { authMsg('Incorrect username or password.', 'error'); return; }
+  accNo = idx; isAdmin = false;
+  enterApp(false);
+}
+
+function doSignup() {
+  const name = document.getElementById('signup-user').value.trim();
+  const pass = document.getElementById('signup-pass').value;
+  if (!name || !pass) { authMsg('Please fill in all fields.', 'error'); return; }
+  if (users.find(u => u.name === name)) { authMsg('Username already taken.', 'error'); return; }
+  accNo = users.length;
+  users.push({ name, pass, balance: 0 });
+  ticketsBought[accNo] = {};
+  isAdmin = false;
+  authMsg('Account created!', 'success');
+  setTimeout(() => enterApp(false), 600);
+}
+
+function enterApp(admin) {
+  showScreen('screen-app');
+  document.getElementById('nav-admin').style.display = admin ? '' : 'none';
+  if (!admin) {
+    if (!ticketsBought[accNo]) ticketsBought[accNo] = {};
+    document.getElementById('user-name-disp').textContent = users[accNo].name;
+    document.getElementById('user-avatar').textContent = users[accNo].name[0].toUpperCase();
+    updateBalDisplay();
+    switchPanel('routes');
+    renderBusGrid();
+  } else {
+    document.getElementById('user-name-disp').textContent = 'Admin';
+    document.getElementById('user-avatar').textContent = 'A';
+    switchPanel('admin');
+    renderAdmin();
+  }
+}
+
+function doLogout() {
+  accNo = -1; isAdmin = false; selectedSeats = [];
+  document.getElementById('buy-section').style.display = 'none';
+  goLanding();
+}
+
+function updateBalDisplay() {
+  const bal = users[accNo].balance.toFixed(2);
+  document.getElementById('topbar-bal').textContent = bal;
+  document.getElementById('wallet-amount-disp').textContent = bal;
+}
+
+function switchPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  const navBtn = document.getElementById('nav-' + name);
+  if (navBtn) navBtn.classList.add('active');
+  if (name === 'mytickets') renderMyTickets();
+  if (name === 'admin') renderAdmin();
+  if (name === 'wallet') updateBalDisplay();
+}
+
+function seatAvailable(busIdx) {
+  return BUSES[busIdx].seats.flat().filter(s => s === 'O').length;
+}
+
+function busColor(i) { return BUSES[i].color; }
+
+function renderBusGrid() {
+  const grid = document.getElementById('bus-grid');
+  grid.innerHTML = '';
+  BUSES.forEach((bus, i) => {
+    const avail = seatAvailable(i);
+    const card = document.createElement('div');
+    card.className = 'bus-card';
+    card.id = 'bus-card-' + i;
+    card.onclick = () => selectBus(i);
+    card.innerHTML = `
+      <div class="bus-card-header">
+        <div class="bus-route-badge">Bus ${bus.code}</div>
+        <div class="bus-card-route">${bus.route}</div>
+        <div class="bus-card-meta">
+          <span>🕐 ${bus.time}</span>
+          <span>⏱ ${bus.duration}</span>
+          <span style="color:${avail>0?'#34d399':'#ef4444'}">${avail} seats left</span>
+        </div>
+      </div>
+      <div class="bus-illustration">
+        ${busSVG(bus.color, avail)}
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+          <span style="font-size:13px;color:var(--text2)">From</span>
+          <span style="font-size:20px;font-weight:800;color:${bus.color}">RM ${bus.price}</span>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function busSVG(color, avail) {
+  return `<svg width="100%" viewBox="0 0 240 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="4" y="8" width="196" height="50" rx="10" fill="#1e293b" stroke="${color}" stroke-width="1.5"/>
+    <rect x="12" y="14" width="28" height="18" rx="4" fill="${color}" opacity="0.7"/>
+    <rect x="48" y="14" width="28" height="18" rx="4" fill="${color}" opacity="0.7"/>
+    <rect x="84" y="14" width="28" height="18" rx="4" fill="${color}" opacity="0.5"/>
+    <rect x="120" y="14" width="28" height="18" rx="4" fill="${color}" opacity="0.3"/>
+    <rect x="156" y="10" width="38" height="30" rx="8" fill="#162032" stroke="${color}" stroke-width="1.5"/>
+    <rect x="160" y="14" width="30" height="18" rx="3" fill="${color}" opacity="0.6"/>
+    <circle cx="38" cy="62" r="9" fill="#334155" stroke="#475569" stroke-width="1.5"/>
+    <circle cx="38" cy="62" r="3.5" fill="#1e293b"/>
+    <circle cx="162" cy="62" r="9" fill="#334155" stroke="#475569" stroke-width="1.5"/>
+    <circle cx="162" cy="62" r="3.5" fill="#1e293b"/>
+    <rect x="0" y="26" width="6" height="8" rx="2" fill="#f59e0b"/>
+    <rect x="200" y="20" width="8" height="6" rx="2" fill="#ef4444" opacity="0.8"/>
+  </svg>`;
+}
+
+function selectBus(idx) {
+  document.querySelectorAll('.bus-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('bus-card-' + idx).classList.add('selected');
+  currentBusIdx = idx;
+  selectedSeats = [];
+  const bus = BUSES[idx];
+  document.getElementById('buy-title').textContent = `Book seats — ${bus.route}`;
+  document.getElementById('buy-section').style.display = '';
+  document.getElementById('confirm-buy-btn').style.display = 'none';
+  document.getElementById('ticket-summary').style.display = 'none';
+  renderSeatMap(idx);
+  document.getElementById('buy-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderSeatMap(idx) {
+  const bus = BUSES[idx];
+  const rows = ['A','B','C','D','E'];
+  let html = `<div class="seat-header-row">`;
+  for (let c = 1; c <= 6; c++) {
+    if (c === 4) html += `<div class="seat-gap"></div>`;
+    html += `<div class="seat-col-label">${c}</div>`;
+  }
+  html += `</div>`;
+  rows.forEach((row, r) => {
+    html += `<div class="seat-row"><div class="seat-row-label">${row}</div>`;
+    for (let c = 0; c < 6; c++) {
+      if (c === 3) html += `<div class="seat-gap"></div>`;
+      const seatCode = row + (c + 1);
+      const state = bus.seats[r][c];
+      let cls = state === 'X' ? 'taken' : (selectedSeats.includes(seatCode) ? 'selected-seat' : 'open');
+      const disabled = state === 'X' ? 'disabled' : '';
+      html += `<button class="seat ${cls}" ${disabled} onclick="toggleSeat('${seatCode}',${r},${c})">${seatCode}</button>`;
+    }
+    html += `</div>`;
+  });
+  document.getElementById('seat-map').innerHTML = html;
+}
+
+function toggleSeat(code, r, c) {
+  if (BUSES[currentBusIdx].seats[r][c] === 'X') return;
+  const idx = selectedSeats.indexOf(code);
+  if (idx === -1) selectedSeats.push(code);
+  else selectedSeats.splice(idx, 1);
+  renderSeatMap(currentBusIdx);
+  updateSummary();
+}
+
+function updateSummary() {
+  const bus = BUSES[currentBusIdx];
+  if (selectedSeats.length === 0) {
+    document.getElementById('ticket-summary').style.display = 'none';
+    document.getElementById('confirm-buy-btn').style.display = 'none';
+    return;
+  }
+  const total = selectedSeats.length * bus.price;
+  document.getElementById('sum-route').textContent = bus.route;
+  document.getElementById('sum-seats').textContent = selectedSeats.join(', ');
+  document.getElementById('sum-price').textContent = `RM ${bus.price}`;
+  document.getElementById('sum-total').textContent = `RM ${total.toFixed(2)}`;
+  document.getElementById('ticket-summary').style.display = '';
+  document.getElementById('confirm-buy-btn').style.display = '';
+}
+
+function confirmPurchase() {
+  const bus = BUSES[currentBusIdx];
+  const total = selectedSeats.length * bus.price;
+  if (users[accNo].balance < total) {
+    showToast('Insufficient balance! Top up your wallet first.', 'error');
+    return;
+  }
+  users[accNo].balance -= total;
+  selectedSeats.forEach(seat => {
+    const r = 'ABCDE'.indexOf(seat[0]);
+    const c = parseInt(seat[1]) - 1;
+    bus.seats[r][c] = 'X';
+    if (!ticketsBought[accNo][bus.code]) ticketsBought[accNo][bus.code] = [];
+    ticketsBought[accNo][bus.code].push(seat);
+  });
+  updateBalDisplay();
+  renderBusGrid();
+  selectBus(currentBusIdx);
+  selectedSeats = [];
+  document.getElementById('ticket-summary').style.display = 'none';
+  document.getElementById('confirm-buy-btn').style.display = 'none';
+  showToast(`Booked! RM${total.toFixed(2)} deducted.`, 'success');
+}
+
+function cancelBuy() {
+  selectedSeats = [];
+  currentBusIdx = -1;
+  document.getElementById('buy-section').style.display = 'none';
+  document.querySelectorAll('.bus-card').forEach(c => c.classList.remove('selected'));
+}
+
+function renderMyTickets() {
+  const list = document.getElementById('my-tickets-list');
+  let hasAny = false;
+  let html = '<div class="tickets-list">';
+  BUSES.forEach((bus, i) => {
+    const seats = (ticketsBought[accNo] || {})[bus.code] || [];
+    if (seats.length === 0) return;
+    hasAny = true;
+    const seatPills = seats.map(s => `<span class="seat-pill">${s}</span>`).join('');
+    html += `<div class="my-ticket">
+      <div class="my-ticket-info">
+        <h3>${bus.route}</h3>
+        <p>${bus.time} · ${bus.duration} · RM${bus.price}/seat</p>
+        <div class="my-ticket-seats">${seatPills}</div>
+      </div>
+      <button class="refund-btn" onclick="openRefund(${i})">Refund</button>
+    </div>`;
+  });
+  html += '</div>';
+  if (!hasAny) {
+    html = `<div class="empty-state">
+      <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M2 9a3 3 0 010-6h20a3 3 0 010 6"/><path d="M2 15a3 3 0 000 6h20a3 3 0 000-6"/><path d="M6 12h12"/></svg>
+      <p>No tickets purchased yet.<br>Head to Bus Routes to book!</p>
+    </div>`;
+  }
+  list.innerHTML = html;
+}
+
+function openRefund(busIdx) {
+  refundBusIdx = busIdx;
+  refundSelectedSeats = [];
+  const bus = BUSES[busIdx];
+  const seats = (ticketsBought[accNo] || {})[bus.code] || [];
+  document.getElementById('refund-modal-sub').textContent = `Route: ${bus.route} · RM${bus.price} refund per seat`;
+  const container = document.getElementById('refund-seats-list');
+  container.innerHTML = seats.map(s =>
+    `<button onclick="toggleRefundSeat('${s}',this)" style="background:rgba(59,130,246,0.15);border:1px solid rgba(59,130,246,0.3);color:#60a5fa;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;padding:8px 14px;border-radius:8px;cursor:pointer">${s}</button>`
+  ).join('');
+  document.getElementById('refund-selected-info').textContent = '';
+  document.getElementById('modal-refund').classList.add('open');
+}
+
+function toggleRefundSeat(seat, btn) {
+  const idx = refundSelectedSeats.indexOf(seat);
+  if (idx === -1) {
+    refundSelectedSeats.push(seat);
+    btn.style.background = 'rgba(239,68,68,0.2)';
+    btn.style.borderColor = 'rgba(239,68,68,0.5)';
+    btn.style.color = '#fca5a5';
+  } else {
+    refundSelectedSeats.splice(idx, 1);
+    btn.style.background = 'rgba(59,130,246,0.15)';
+    btn.style.borderColor = 'rgba(59,130,246,0.3)';
+    btn.style.color = '#60a5fa';
+  }
+  const bus = BUSES[refundBusIdx];
+  const total = (refundSelectedSeats.length * bus.price).toFixed(2);
+  document.getElementById('refund-selected-info').textContent =
+    refundSelectedSeats.length > 0 ? `Refund: RM${total} for ${refundSelectedSeats.length} seat(s)` : '';
+}
+
+function doRefund() {
+  if (refundSelectedSeats.length === 0) { showToast('Select at least one seat to refund.', 'error'); return; }
+  const bus = BUSES[refundBusIdx];
+  refundSelectedSeats.forEach(seat => {
+    const r = 'ABCDE'.indexOf(seat[0]);
+    const c = parseInt(seat[1]) - 1;
+    bus.seats[r][c] = 'O';
+    const arr = ticketsBought[accNo][bus.code];
+    const i = arr.indexOf(seat);
+    if (i !== -1) arr.splice(i, 1);
+    users[accNo].balance += bus.price;
+  });
+  const refunded = (refundSelectedSeats.length * bus.price).toFixed(2);
+  updateBalDisplay();
+  renderBusGrid();
+  closeModal('modal-refund');
+  renderMyTickets();
+  showToast(`Refunded RM${refunded} for ${refundSelectedSeats.length} seat(s).`, 'success');
+}
+
+function openTopup(method) {
+  topupMethod = method;
+  document.getElementById('topup-modal-title').textContent = method === 'banking' ? 'Online Banking' : 'DuitNow QR';
+  document.getElementById('topup-modal-sub').textContent = method === 'banking' ? 'via Hadi Banking Sdn Bhd' : 'via Alif e-Wallet QR';
+  document.getElementById('topup-amount').value = '';
+  document.getElementById('modal-topup').classList.add('open');
+}
+
+function doTopup() {
+  const amt = parseFloat(document.getElementById('topup-amount').value);
+  if (!amt || amt <= 0) { showToast('Enter a valid amount.', 'error'); return; }
+  users[accNo].balance += amt;
+  updateBalDisplay();
+  closeModal('modal-topup');
+  showToast(`RM${amt.toFixed(2)} topped up successfully!`, 'success');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function renderAdmin() {
+  const totals = BUSES.map(bus => {
+    const sold = bus.seats.flat().filter(s => s === 'X').length;
+    return { route: bus.route, code: bus.code, sold, income: sold * bus.price };
+  });
+  const totalIncome = totals.reduce((a, b) => a + b.income, 0);
+  const totalSold = totals.reduce((a, b) => a + b.sold, 0);
+
+  document.getElementById('admin-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Total Revenue</div><div class="stat-value green">RM ${totalIncome.toFixed(2)}</div></div>
+    <div class="stat-card"><div class="stat-label">Seats Sold</div><div class="stat-value blue">${totalSold}</div></div>
+    <div class="stat-card"><div class="stat-label">Total Routes</div><div class="stat-value">${BUSES.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Registered Users</div><div class="stat-value">${users.length}</div></div>`;
+
+  document.getElementById('income-body').innerHTML = totals.map((t, i) =>
+    `<tr><td style="color:var(--text2)">[${i+1}]</td><td>${t.route}</td><td>${t.sold}</td><td style="color:var(--green2);font-weight:600">RM ${t.income.toFixed(2)}</td></tr>`
+  ).join('') + `<tr class="total-row"><td colspan="2" style="font-weight:700">TOTAL</td><td style="font-weight:700">${totalSold}</td><td>RM ${totalIncome.toFixed(2)}</td></tr>`;
+}
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+initStars();
+</script>
+</body>
+</html>
